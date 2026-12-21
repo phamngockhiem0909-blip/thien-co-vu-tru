@@ -22,6 +22,50 @@ import {
   createSoftGlowTexture,
   disposeObject3D,
 } from "@/lib/universe-textures";
+import { mountCanvas2DUniverse } from "@/lib/universe-canvas2d-fallback";
+
+/**
+ * Attempts to create a Three.js WebGLRenderer with relaxed settings suitable for
+ * integrated GPUs and software WebGL (powerPreference: "default", never setting
+ * failIfMajorPerformanceCaveat: true), automatically retrying with antialias: false.
+ */
+function createSafeWebGLRenderer(): THREE.WebGLRenderer | null {
+  const attempts: THREE.WebGLRendererParameters[] = [
+    {
+      antialias: true,
+      alpha: false,
+      powerPreference: "default",
+      failIfMajorPerformanceCaveat: false,
+    },
+    {
+      antialias: false,
+      alpha: false,
+      powerPreference: "default",
+      failIfMajorPerformanceCaveat: false,
+    },
+    {
+      antialias: false,
+      alpha: false,
+      precision: "mediump",
+      powerPreference: "default",
+      failIfMajorPerformanceCaveat: false,
+    },
+  ];
+
+  for (const options of attempts) {
+    try {
+      const candidate = new THREE.WebGLRenderer(options);
+      const gl = candidate.getContext();
+      if (gl && !gl.isContextLost()) {
+        return candidate;
+      }
+      candidate.dispose();
+    } catch {
+      // Retry with the next more permissive WebGL configuration
+    }
+  }
+  return null;
+}
 
 const WARP_DURATION_SEC = 0.62;
 const INTRO_DURATION_SEC = 2.1;
@@ -488,7 +532,6 @@ export function Universe3DScene({ mode }: UniverseSceneModeProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
-  const fallbackRef = useRef<HTMLDivElement | null>(null);
   const warpOverlayRef = useRef<HTMLDivElement | null>(null);
   const labelRefs = useRef<Record<CelestialBodyId, HTMLButtonElement | null>>({
     "boi-toan": null,
@@ -571,18 +614,30 @@ export function Universe3DScene({ mode }: UniverseSceneModeProps) {
     );
     const isMobileInit = initialWidth < 768;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: false,
-        powerPreference: "high-performance",
+    const startCanvas2DFallback = () =>
+      mountCanvas2DUniverse({
+        container,
+        canvasHost,
+        warpOverlayRef,
+        labelRefs,
+        descRefs,
+        modeRef,
+        hoveredIdRef,
+        labelHoveredIdRef,
+        triggerWarpRef,
+        canvasElementRef,
+        onHoverChange: (body) => setHoveredBody(body),
+        onWarpingChange: (warping) => setIsWarping(warping),
+        onNavigate: (href) => router.push(href),
       });
-    } catch {
-      fallbackRef.current?.classList.remove("hidden");
-      fallbackRef.current?.classList.add("flex");
-      return;
+
+    const forceCanvas2D =
+      new URLSearchParams(window.location.search).get("renderer") === "2d";
+    const maybeRenderer = forceCanvas2D ? null : createSafeWebGLRenderer();
+    if (!maybeRenderer) {
+      return startCanvas2DFallback();
     }
+    const renderer = maybeRenderer;
 
     const initialPixelRatio = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setClearColor(0x03040a, 1);
@@ -3446,17 +3501,24 @@ export function Universe3DScene({ mode }: UniverseSceneModeProps) {
       }
     };
 
-    rafId = window.requestAnimationFrame(animate);
+    let fallbackCleanup: (() => void) | null = null;
+    let webglTornDown = false;
 
-    return () => {
+    const teardownWebGL = () => {
+      if (webglTornDown) return;
+      webglTornDown = true;
+
       if (rafId !== 0) {
         window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
       if (warpNavTimeoutId !== null) {
         window.clearTimeout(warpNavTimeoutId);
+        warpNavTimeoutId = null;
       }
       if (warpResetTimeoutId !== null) {
         window.clearTimeout(warpResetTimeoutId);
+        warpResetTimeoutId = null;
       }
       triggerWarpRef.current = null;
       canvasElementRef.current = null;
@@ -3469,12 +3531,31 @@ export function Universe3DScene({ mode }: UniverseSceneModeProps) {
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("universe:warp", handleCustomWarp);
       canvas.removeEventListener("pointerdown", handleCanvasPointerDown);
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
       resizeObserver.disconnect();
 
       disposeObject3D(scene);
       renderer.dispose();
       if (canvas.parentNode === canvasHost) {
         canvasHost.removeChild(canvas);
+      }
+    };
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      if (webglTornDown || fallbackCleanup) return;
+      teardownWebGL();
+      fallbackCleanup = startCanvas2DFallback();
+    };
+    canvas.addEventListener("webglcontextlost", handleContextLost);
+
+    rafId = window.requestAnimationFrame(animate);
+
+    return () => {
+      teardownWebGL();
+      if (fallbackCleanup) {
+        fallbackCleanup();
+        fallbackCleanup = null;
       }
     };
   }, [router]);
@@ -3489,41 +3570,8 @@ export function Universe3DScene({ mode }: UniverseSceneModeProps) {
         mode === "portal" ? "opacity-100" : "opacity-85"
       }`}
     >
-      {/* Persistent Three.js WebGL Canvas Host */}
+      {/* Persistent Three.js WebGL (or Canvas 2D Pseudo-3D Fallback) Canvas Host */}
       <div ref={canvasHostRef} className="absolute inset-0 h-full w-full" />
-
-      {/* Graceful Cosmic Fallback if WebGL cannot be initialized */}
-      <div
-        ref={fallbackRef}
-        className="hidden absolute inset-0 flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,#141638_0%,#07091A_55%,#03040A_100%)] px-6 text-center"
-      >
-        <div className="max-w-xl px-4 py-6">
-          <p className="font-display text-xl text-[#F7E3A8]">Thiên Cơ Vũ Trụ</p>
-          <p className="mt-2 text-sm text-slate-300">
-            Trình duyệt chưa hỗ trợ WebGL 3D — chọn trực tiếp một thiên thể bên
-            dưới để bước vào:
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            {CELESTIAL_BODIES.map((body) => (
-              <button
-                key={body.id}
-                type="button"
-                onClick={() => router.push(body.href)}
-                className="inline-flex cursor-pointer items-center gap-2 bg-transparent text-sm font-medium text-slate-100 transition-colors hover:text-[#FFF2C6]"
-              >
-                <span
-                  className="h-[5px] w-[5px] rounded-full"
-                  style={{
-                    backgroundColor: body.accentHex,
-                    boxShadow: `0 0 8px ${body.glowHex}`,
-                  }}
-                />
-                <span>{body.title}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* Borderless Glowing Floating 3D-Projected Celestial Labels + Single-Line Hover Micro-Description */}
       <div
