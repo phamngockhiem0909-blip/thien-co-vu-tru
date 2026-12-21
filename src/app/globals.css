@@ -1,26 +1,433 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-be-vietnam), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+
+  --color-background: #03040A;
+  --color-foreground: #F1F5F9;
+
+  --color-cosmic-void: #03040A;
+  --color-cosmic-deep: #0B0F29;
+  --color-cosmic-nebula: #3B0764;
+  --color-cosmic-indigo: #1E1B4B;
+  --color-cosmic-gold: #E8C574;
+  --color-cosmic-gold-light: #F7E3A8;
+  --color-cosmic-gold-deep: #B8903D;
+  --color-cosmic-violet: #A855F7;
+  --color-cosmic-teal: #2DD4BF;
 }
 
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --cosmic-void: #03040A;
+    --cosmic-deep: #0B0F29;
+    --cosmic-nebula: #3B0764;
+    --cosmic-indigo: #1E1B4B;
+    --cosmic-gold: #E8C574;
+    --cosmic-gold-light: #F7E3A8;
+    --cosmic-gold-deep: #B8903D;
+    --cosmic-violet: #A855F7;
+  }
+
+  html {
+    background-color: #03040A;
+    color: #F1F5F9;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(232, 197, 116, 0.35) #050714;
+  }
+
+  body {
+    background-color: #03040A;
+    color: #F1F5F9;
+    font-family: var(--font-be-vietnam), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #050714;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+      180deg,
+      rgba(232, 197, 116, 0.42) 0%,
+      rgba(168, 85, 247, 0.34) 100%
+    );
+    border-radius: 9999px;
+    border: 2px solid #050714;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(
+      180deg,
+      rgba(247, 227, 168, 0.68) 0%,
+      rgba(168, 85, 247, 0.55) 100%
+    );
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .cosmic-glass {
+    background: linear-gradient(
+      155deg,
+      rgba(16, 22, 58, 0.62) 0%,
+      rgba(11, 15, 41, 0.56) 55%,
+      rgba(19, 13, 44, 0.58) 100%
+    );
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(232, 197, 116, 0.22);
+    box-shadow:
+      0 14px 42px -12px rgba(3, 4, 10, 0.82),
+      0 0 32px -14px rgba(168, 85, 247, 0.22),
+      inset 0 1px 0 rgba(247, 227, 168, 0.14);
+  }
+
+  .cosmic-glass-hover {
+    transition:
+      border-color 280ms ease,
+      box-shadow 320ms ease,
+      background 320ms ease,
+      transform 280ms ease;
+  }
+
+  .cosmic-glass-hover:hover {
+    border-color: rgba(232, 197, 116, 0.48);
+    box-shadow:
+      0 20px 52px -14px rgba(3, 4, 10, 0.9),
+      0 0 38px -10px rgba(232, 197, 116, 0.24),
+      0 0 32px -10px rgba(168, 85, 247, 0.28),
+      inset 0 1px 0 rgba(255, 242, 198, 0.26);
+  }
+
+  .cosmic-input {
+    color-scheme: dark;
+    background-color: rgba(8, 11, 30, 0.78);
+    color: #F8FAFC;
+    border: 1px solid rgba(232, 197, 116, 0.24);
+    border-radius: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    outline: none;
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      background-color 200ms ease;
+  }
+
+  .cosmic-input::placeholder {
+    color: rgba(148, 163, 184, 0.72);
+  }
+
+  .cosmic-input:hover:not(:disabled) {
+    border-color: rgba(232, 197, 116, 0.42);
+    background-color: rgba(11, 15, 41, 0.86);
+  }
+
+  .cosmic-input:focus {
+    border-color: #E8C574;
+    background-color: rgba(11, 15, 41, 0.94);
+    box-shadow:
+      0 0 0 3px rgba(232, 197, 116, 0.18),
+      0 0 22px -4px rgba(232, 197, 116, 0.22);
+  }
+
+  .cosmic-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .cosmic-input option,
+  .cosmic-input optgroup {
+    background-color: #0B0F29;
+    color: #F8FAFC;
+  }
+
+  .cosmic-btn-gold {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    padding: 0.7rem 1.4rem;
+    font-weight: 600;
+    color: #090B1A;
+    background: linear-gradient(135deg, #FFF0BE 0%, #E8C574 46%, #C49642 100%);
+    border: 1px solid rgba(255, 242, 198, 0.62);
+    box-shadow:
+      0 8px 24px -6px rgba(232, 197, 116, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.52);
+    cursor: pointer;
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms ease,
+      filter 240ms ease;
+  }
+
+  .cosmic-btn-gold::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.46) 48%,
+      transparent 76%
+    );
+    transform: translateX(-130%);
+    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .cosmic-btn-gold:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow:
+      0 12px 32px -6px rgba(232, 197, 116, 0.64),
+      0 0 24px -4px rgba(247, 227, 168, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  }
+
+  .cosmic-btn-gold:hover:not(:disabled)::after {
+    transform: translateX(130%);
+  }
+
+  .cosmic-btn-gold:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .cosmic-btn-gold:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    filter: saturate(0.6);
+  }
+
+  .cosmic-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    padding: 0.65rem 1.25rem;
+    font-weight: 500;
+    color: #E8C574;
+    background: rgba(11, 15, 41, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(232, 197, 116, 0.32);
+    box-shadow: inset 0 1px 0 rgba(247, 227, 168, 0.08);
+    cursor: pointer;
+    transition:
+      color 220ms ease,
+      border-color 240ms ease,
+      background-color 240ms ease,
+      box-shadow 260ms ease,
+      transform 220ms ease;
+  }
+
+  .cosmic-btn-ghost:hover:not(:disabled) {
+    color: #FFF2C6;
+    border-color: rgba(232, 197, 116, 0.66);
+    background: rgba(232, 197, 116, 0.12);
+    box-shadow:
+      0 0 24px -6px rgba(232, 197, 116, 0.34),
+      inset 0 1px 0 rgba(255, 242, 198, 0.2);
+  }
+
+  .cosmic-btn-ghost:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .cosmic-btn-ghost:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .cosmic-border-sweep {
+    position: relative;
+  }
+
+  .cosmic-border-sweep::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      125deg,
+      rgba(232, 197, 116, 0.12) 0%,
+      rgba(247, 227, 168, 0.72) 26%,
+      rgba(168, 85, 247, 0.58) 52%,
+      rgba(45, 212, 191, 0.28) 74%,
+      rgba(232, 197, 116, 0.14) 100%
+    );
+    background-size: 260% 260%;
+    animation: borderShimmer 8s linear infinite;
+    opacity: 0.52;
+    transition: opacity 320ms ease;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .cosmic-border-sweep:hover::before,
+  .group:hover .cosmic-border-sweep::before {
+    opacity: 0.96;
+    animation-duration: 4.5s;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-playfair), Georgia, "Times New Roman", serif;
+  }
+
+  .text-gold-gradient {
+    background-image: linear-gradient(
+      135deg,
+      #FFF2C6 0%,
+      #E8C574 36%,
+      #C49642 68%,
+      #F4D891 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-block: 0.06em;
+  }
+
+  .perspective-1200 {
+    perspective: 1200px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+
+  .animate-orbit-slow {
+    animation: orbitSlow 130s linear infinite;
+  }
+
+  .animate-orbit-reverse {
+    animation: orbitReverse 92s linear infinite;
+  }
+
+  .animate-pulse-aura {
+    animation: pulseAura 7s ease-in-out infinite;
+  }
+
+  .animate-nebula-drift {
+    animation: nebulaDrift 24s ease-in-out infinite alternate;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes orbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pulseAura {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes borderShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes nebulaDrift {
+  0% {
+    transform: translate3d(-2%, -1.5%, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.06);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(-1%, 2%, 0) scale(1.02);
+    opacity: 0.82;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cosmic-border-sweep::before,
+  .animate-orbit-slow,
+  .animate-orbit-reverse,
+  .animate-pulse-aura,
+  .animate-nebula-drift {
+    animation: none !important;
+  }
+
+  .cosmic-btn-gold::after {
+    display: none;
+  }
 }
